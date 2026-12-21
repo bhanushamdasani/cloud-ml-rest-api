@@ -8,7 +8,7 @@
 
 A production-structured **Customer Churn Prediction** Machine Learning service packaged as a **FastAPI** REST API, built following a complete **SDLC** (Requirements → Architecture → Implementation → Testing → Multi-Cloud Deployment), with built-in **latency percentiles (`p50`/`p95`/`p99`)** and **error-rate monitoring**.
 
-> **Zero-Cost Learning & Showcase Design**: Runs **100% free** locally (including multi-environment Docker simulation + S3-compatible MinIO storage) and on **Render Free Tier** (no credit card required), while keeping **AWS (EC2, S3)** and **GCP (Cloud Run, Compute Engine)** deployment scripts and GitHub Actions CD **credit-ready** for one-command cloud rollout.
+> **Deployment Status & Cost Note**: Cloud deployment pipelines for **AWS (EC2, S3)** and **GCP (Cloud Run, Compute Engine)** are fully implemented, containerized, and ready to go live on demand. Live cloud endpoints are currently **spun down to avoid ongoing personal AWS/GCP billing** while showcasing this as a learning/portfolio project. You can run and benchmark the full multi-cloud architecture **100% free** locally via Docker Compose + MinIO S3, or deploy it in one click on Render Free Tier.
 
 ---
 
