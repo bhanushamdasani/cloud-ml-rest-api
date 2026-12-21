@@ -1,0 +1,65 @@
+# Free Local Multi-Cloud Simulation (No AWS/GCP Billing Required)
+# Simulates:
+#   1. AWS EC2 + S3 (MinIO S3-compatible object store + FastAPI container) on :8001
+#   2. GCP Cloud Run (512Mi / 1 CPU container) on :8002
+#   3. GCP Compute Engine e2-micro (1024Mi / 0.5 CPU container) on :8003
+
+services:
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api-aws-ec2-sim:
+    build: .
+    ports:
+      - "8001:8000"
+    environment:
+      DEPLOY_ENV: aws-ec2
+      PORT: 8000
+      S3_ENDPOINT_URL: http://minio:9000
+      AWS_ACCESS_KEY_ID: minioadmin
+      AWS_SECRET_ACCESS_KEY: minioadmin
+    depends_on:
+      - minio
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1024M
+
+  api-gcp-cloudrun-sim:
+    build: .
+    ports:
+      - "8002:8000"
+    environment:
+      DEPLOY_ENV: gcp-cloud-run
+      PORT: 8000
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+  api-gcp-gce-sim:
+    build: .
+    ports:
+      - "8003:8000"
+    environment:
+      DEPLOY_ENV: gcp-compute-engine
+      PORT: 8000
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 1024M

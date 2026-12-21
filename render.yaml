@@ -1,0 +1,13 @@
+# Free Live Hosting Blueprint (No Credit Card Required on Render Free Tier)
+# Connect this GitHub repo at https://dashboard.render.com/blueprints
+services:
+  - type: web
+    name: cloud-ml-rest-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DEPLOY_ENV
+        value: render-free
+      - key: LOG_LEVEL
+        value: INFO

@@ -1,0 +1,65 @@
+name: CD - Deploy to AWS / GCP (Credit-Ready)
+
+# Trigger manually once AWS or GCP credits/secrets are configured in GitHub Repository Secrets.
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Cloud environment to deploy to"
+        required: true
+        default: "gcp-cloud-run"
+        type: choice
+        options:
+          - gcp-cloud-run
+          - aws-s3-artifact
+
+jobs:
+  deploy-gcp-cloud-run:
+    if: github.event.inputs.target == 'gcp-cloud-run'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Deploy to Cloud Run
+        run: |
+          gcloud run deploy cloud-ml-rest-api \
+            --source . \
+            --region us-central1 \
+            --platform managed \
+            --allow-unauthenticated \
+            --memory 512Mi \
+            --cpu 1 \
+            --min-instances 0 \
+            --max-instances 2 \
+            --set-env-vars DEPLOY_ENV=gcp-cloud-run
+
+  upload-aws-s3-artifact:
+    if: github.event.inputs.target == 'aws-s3-artifact'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION || 'us-east-1' }}
+
+      - name: Train and upload model artifact to S3
+        run: |
+          pip install -r requirements.txt
+          python -m src.train --output-dir artifacts --s3-uri "${{ secrets.MODEL_S3_URI }}"

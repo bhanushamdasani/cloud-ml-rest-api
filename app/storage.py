@@ -10,15 +10,20 @@ from typing import Any
 import joblib
 
 
-def _download_from_s3(s3_uri: str, dest_dir: Path) -> None:
+def _get_s3_client():
     import boto3
 
+    endpoint_url = os.getenv("S3_ENDPOINT_URL", "").strip() or None
+    return boto3.client("s3", endpoint_url=endpoint_url)
+
+
+def _download_from_s3(s3_uri: str, dest_dir: Path) -> None:
     without_scheme = s3_uri[5:]
     bucket, _, prefix = without_scheme.partition("/")
     prefix = prefix.rstrip("/")
 
     dest_dir.mkdir(parents=True, exist_ok=True)
-    s3 = boto3.client("s3")
+    s3 = _get_s3_client()
     for filename in ("model.joblib", "model_metadata.json"):
         key = f"{prefix}/{filename}" if prefix else filename
         s3.download_file(bucket, key, str(dest_dir / filename))

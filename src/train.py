@@ -105,7 +105,7 @@ def train_and_evaluate(output_dir: Path, random_state: int = 42) -> dict[str, An
     return metadata
 
 
-def upload_to_s3(local_dir: Path, s3_uri: str) -> None:
+def upload_to_s3(local_dir: Path, s3_uri: str, endpoint_url: str | None = None) -> None:
     """Upload trained model and metadata to an S3 prefix (s3://bucket/prefix)."""
     import boto3
 
@@ -116,7 +116,7 @@ def upload_to_s3(local_dir: Path, s3_uri: str) -> None:
     bucket, _, prefix = without_scheme.partition("/")
     prefix = prefix.rstrip("/")
 
-    s3 = boto3.client("s3")
+    s3 = boto3.client("s3", endpoint_url=endpoint_url or None)
     for filename in ("model.joblib", "model_metadata.json"):
         key = f"{prefix}/{filename}" if prefix else filename
         s3.upload_file(str(local_dir / filename), bucket, key)
@@ -127,13 +127,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Train customer churn ML model.")
     parser.add_argument("--output-dir", type=Path, default=Path("artifacts"))
     parser.add_argument("--s3-uri", type=str, default=None, help="Optional s3://bucket/prefix to upload artifacts")
+    parser.add_argument("--s3-endpoint-url", type=str, default=None, help="Optional S3-compatible endpoint (e.g. MinIO)")
     args = parser.parse_args()
 
     metadata = train_and_evaluate(args.output_dir)
     print(f"Model trained successfully: {json.dumps(metadata, indent=2)}")
 
     if args.s3_uri:
-        upload_to_s3(args.output_dir, args.s3_uri)
+        upload_to_s3(args.output_dir, args.s3_uri, endpoint_url=args.s3_endpoint_url)
 
 
 if __name__ == "__main__":
