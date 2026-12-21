@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Model artifacts (generated locally or stored in S3)
+artifacts/
+
+# Environment & IDE
+.env
+.vscode/
+.idea/
